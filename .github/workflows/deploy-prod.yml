@@ -74,7 +74,7 @@ jobs:
             echo 'Credenciais do Instagram ausentes; mantendo o feed em modo de espera.'
             exit 0
           fi
-          php yii instagram/sync
+          php yii instagram/sync || echo "::warning::Falha ao sincronizar Instagram; deploy segue com o cache atual."
 
       - name: Deploy FTP para Locaweb
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
