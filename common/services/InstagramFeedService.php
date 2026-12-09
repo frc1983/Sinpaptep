@@ -28,13 +28,13 @@ class InstagramFeedService
 
     public function sync(int $limit = 6): array
     {
-        $userId = trim((string) getenv('INSTAGRAM_USER_ID'));
+        $userId = trim((string) app_env('INSTAGRAM_USER_ID', ''));
         $token = $this->accessToken();
         if ($userId === '' || $token === '') {
             throw new RuntimeException('Configure INSTAGRAM_USER_ID e INSTAGRAM_ACCESS_TOKEN no arquivo .env.');
         }
 
-        $version = trim((string) getenv('INSTAGRAM_API_VERSION')) ?: self::DEFAULT_API_VERSION;
+        $version = trim((string) app_env('INSTAGRAM_API_VERSION', '')) ?: self::DEFAULT_API_VERSION;
         $fields = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp';
         $url = sprintf(
             'https://graph.facebook.com/%s/%s/media?fields=%s&limit=%d&access_token=%s',
@@ -98,7 +98,7 @@ class InstagramFeedService
 
     private function accessToken(): string
     {
-        return trim((string) getenv('INSTAGRAM_ACCESS_TOKEN'));
+        return trim((string) app_env('INSTAGRAM_ACCESS_TOKEN', ''));
     }
 
     private function requestJson(string $url): array

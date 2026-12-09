@@ -13,7 +13,7 @@ use yii\bootstrap5\NavBar;
 AppAsset::register($this);
 $instagramUrl = 'https://www.instagram.com/sindicato_publirs/';
 $facebookUrl = 'https://www.facebook.com/sindicatopublicitariosrs.com.br';
-$isPreview = filter_var(getenv('APP_PREVIEW') ?: 'false', FILTER_VALIDATE_BOOLEAN);
+$isPreview = filter_var(app_env('APP_PREVIEW', 'false'), FILTER_VALIDATE_BOOLEAN);
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>

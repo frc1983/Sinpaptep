@@ -13,14 +13,14 @@ if (!defined('YII_ENV') || YII_ENV !== 'prod') {
 return [
     'components' => [
         'db' => [
-            'dsn' => getenv('DB_DSN') ?: '',
-            'username' => getenv('DB_USERNAME') ?: '',
-            'password' => getenv('DB_PASSWORD') ?: '',
+            'dsn' => app_env('DB_DSN', ''),
+            'username' => app_env('DB_USERNAME', ''),
+            'password' => app_env('DB_PASSWORD', ''),
         ],
         'mailer' => [
-            'useFileTransport' => filter_var(getenv('MAILER_USE_FILE_TRANSPORT') ?: '0', FILTER_VALIDATE_BOOLEAN),
+            'useFileTransport' => filter_var(app_env('MAILER_USE_FILE_TRANSPORT', '0'), FILTER_VALIDATE_BOOLEAN),
             'transport' => [
-                'dsn' => getenv('MAILER_DSN') ?: '',
+                'dsn' => app_env('MAILER_DSN', ''),
             ],
         ],
     ],

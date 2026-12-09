@@ -10,7 +10,7 @@ final class UploadUrl
     public static function backendWeb(string $path): string
     {
         $path = ltrim($path, '/');
-        $mediaBaseUrl = rtrim((string) getenv('MEDIA_BASE_URL'), '/');
+        $mediaBaseUrl = rtrim((string) app_env('MEDIA_BASE_URL', ''), '/');
 
         if ($mediaBaseUrl !== '') {
             return $mediaBaseUrl . '/backend/web/' . $path;
