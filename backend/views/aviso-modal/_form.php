@@ -73,6 +73,7 @@ use dosamigos\tinymce\TinyMce;
 
     <div class="mb-4">
         <div class="form-check form-switch">
+            <input type="hidden" name="AvisoModal[Ativo]" value="0">
             <input class="form-check-input"
                    type="checkbox"
                    role="switch"

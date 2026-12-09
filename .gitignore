@@ -43,3 +43,6 @@ phpunit.phar
 /Sinpaptep_old
 backend/web/uploads/
 backend/web/runtime/
+
+# Imagens do feed do Instagram (geradas pelo sync)
+frontend/web/instagram/

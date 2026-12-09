@@ -102,7 +102,7 @@ endif;
             <div class="instagram-grid">
                 <?php foreach (array_slice($instagramFeed['posts'], 0, 6) as $post): ?>
                     <a class="instagram-card" href="<?= Html::encode($post['permalink']) ?>" target="_blank" rel="noopener">
-                        <img src="<?= Html::encode($post['image_url']) ?>" alt="<?= Html::encode(StringHelper::truncateWords($post['caption'], 12, '')) ?>" loading="lazy">
+                        <img src="<?= Html::encode(!empty($post['local_image']) ? Yii::getAlias('@web') . '/' . $post['local_image'] : $post['image_url']) ?>" alt="<?= Html::encode(StringHelper::truncateWords($post['caption'], 12, '')) ?>" loading="lazy">
                         <span class="instagram-overlay">
                             <?php if ($post['media_type'] === 'VIDEO'): ?><i class="fas fa-play" aria-label="Vídeo"></i><?php endif; ?>
                             <?php if ($post['media_type'] === 'CAROUSEL_ALBUM'): ?><i class="fas fa-clone" aria-label="Carrossel"></i><?php endif; ?>

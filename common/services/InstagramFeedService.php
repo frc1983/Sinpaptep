@@ -28,13 +28,13 @@ class InstagramFeedService
 
     public function sync(int $limit = 6): array
     {
-        $userId = trim((string) getenv('INSTAGRAM_USER_ID'));
+        $userId = trim((string) app_env('INSTAGRAM_USER_ID', ''));
         $token = $this->accessToken();
         if ($userId === '' || $token === '') {
             throw new RuntimeException('Configure INSTAGRAM_USER_ID e INSTAGRAM_ACCESS_TOKEN no arquivo .env.');
         }
 
-        $version = trim((string) getenv('INSTAGRAM_API_VERSION')) ?: self::DEFAULT_API_VERSION;
+        $version = trim((string) app_env('INSTAGRAM_API_VERSION', '')) ?: self::DEFAULT_API_VERSION;
         $fields = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp';
         $url = sprintf(
             'https://graph.facebook.com/%s/%s/media?fields=%s&limit=%d&access_token=%s',
@@ -50,9 +50,12 @@ class InstagramFeedService
         foreach ($response['data'] ?? [] as $item) {
             $post = $this->normalizePost($item);
             if ($post !== null) {
+                // URL do CDN da Meta expira em poucos dias: guarda cópia local
+                $post['local_image'] = $this->downloadImage($post['id'], $post['image_url']);
                 $posts[] = $post;
             }
         }
+        $this->pruneImages(array_filter(array_column($posts, 'local_image')));
 
         $feed = [
             'username' => 'sindicato_publirs',
@@ -96,9 +99,66 @@ class InstagramFeedService
         ];
     }
 
+    /**
+     * Baixa a imagem para frontend/web/instagram e retorna o caminho relativo
+     * (ex.: "instagram/123.jpg"), ou null se falhar.
+     */
+    private function downloadImage(string $id, string $url): ?string
+    {
+        $id = preg_replace('/[^0-9A-Za-z_]/', '', $id);
+        if ($id === '' || !function_exists('curl_init')) {
+            return null;
+        }
+
+        $curl = curl_init($url);
+        curl_setopt_array($curl, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 30,
+        ]);
+        $body = curl_exec($curl);
+        $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        $type = (string) curl_getinfo($curl, CURLINFO_CONTENT_TYPE);
+        curl_close($curl);
+
+        if (!is_string($body) || $body === '' || $status < 200 || $status >= 300 || stripos($type, 'image/') !== 0) {
+            Yii::warning("Instagram: falha ao baixar imagem do post {$id} (HTTP {$status}).", __METHOD__);
+            return null;
+        }
+
+        $ext = stripos($type, 'png') !== false ? 'png' : (stripos($type, 'webp') !== false ? 'webp' : 'jpg');
+        $dir = $this->imageDir();
+        if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+            return null;
+        }
+        $file = $id . '.' . $ext;
+        if (file_put_contents($dir . DIRECTORY_SEPARATOR . $file, $body, LOCK_EX) === false) {
+            return null;
+        }
+
+        return 'instagram/' . $file;
+    }
+
+    /** Remove imagens de posts que saíram do feed. */
+    private function pruneImages(array $keep): void
+    {
+        $keep = array_map('basename', $keep);
+        foreach (glob($this->imageDir() . DIRECTORY_SEPARATOR . '*') ?: [] as $path) {
+            if (is_file($path) && !in_array(basename($path), $keep, true)) {
+                @unlink($path);
+            }
+        }
+    }
+
+    private function imageDir(): string
+    {
+        return Yii::getAlias('@frontend/web/instagram');
+    }
+
     private function accessToken(): string
     {
-        return trim((string) getenv('INSTAGRAM_ACCESS_TOKEN'));
+        return trim((string) app_env('INSTAGRAM_ACCESS_TOKEN', ''));
     }
 
     private function requestJson(string $url): array

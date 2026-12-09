@@ -17,7 +17,7 @@ return [
     'components' => [
         'request' => [
             'csrfParam' => '_csrf-frontend',
-            'cookieValidationKey' => getenv('COOKIE_VALIDATION_KEY_FRONTEND') ?: '',
+            'cookieValidationKey' => app_env('COOKIE_VALIDATION_KEY_FRONTEND', ''),
         ],
         'user' => [
             'identityClass' => 'common\models\User',
