@@ -23,7 +23,23 @@ class InstagramFeedService
             'profile_url' => self::PROFILE_URL,
             'posts' => isset($data['posts']) && is_array($data['posts']) ? $data['posts'] : [],
             'synced_at' => $data['synced_at'] ?? null,
+            'disabled' => !empty($data['disabled']),
         ];
+    }
+
+    /**
+     * Marca o feed como inativo (sync falhou): o site esconde a seção.
+     */
+    public function disable(string $reason): void
+    {
+        $this->writeJson($this->feedPath(), [
+            'username' => 'sindicato_publirs',
+            'profile_url' => self::PROFILE_URL,
+            'posts' => [],
+            'disabled' => true,
+            'error' => $reason,
+            'synced_at' => gmdate('c'),
+        ]);
     }
 
     public function sync(int $limit = 6): array

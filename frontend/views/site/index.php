@@ -93,6 +93,7 @@ endif;
         </div>
     </section>
 
+    <?php if (empty($instagramFeed['disabled'])): ?>
     <section class="instagram-section" aria-labelledby="instagram-heading">
         <div class="section-heading">
             <div><span class="eyebrow"><i class="fab fa-instagram me-2"></i>@<?= Html::encode($instagramFeed['username']) ?></span><h2 id="instagram-heading">Acompanhe o sindicato</h2></div>
@@ -119,6 +120,7 @@ endif;
             </div>
         <?php endif; ?>
     </section>
+    <?php endif; ?>
 
     <section class="partners-section" aria-labelledby="partners-heading">
         <div class="section-heading compact">
