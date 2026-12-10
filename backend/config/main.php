@@ -28,10 +28,7 @@ return [
         'session' => [
             // this is the name of the session cookie used for login on the backend
             'name' => 'advanced-backend',
-        ] + (is_dir(dirname(__DIR__) . '/runtime/sessions') ? [
-            'savePath' => '@backend/runtime/sessions',
-            'gCProbability' => 1,
-        ] : []),
+        ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [
