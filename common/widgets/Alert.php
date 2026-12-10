@@ -51,6 +51,10 @@ class Alert extends \yii\bootstrap5\Widget
     public function run()
     {
         $session = Yii::$app->session;
+        // Visitante sem cookie de sessão não tem flash: não abre sessão à toa
+        if (!$session->getIsActive() && !$session->getHasSessionId()) {
+            return;
+        }
         $flashes = $session->getAllFlashes();
         $appendClass = isset($this->options['class']) ? ' ' . $this->options['class'] : '';
 
