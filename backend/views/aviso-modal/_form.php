@@ -51,6 +51,8 @@ use yii\web\JsExpression;
                     // Upload de imagem: envia pro backend e insere a URL retornada
                     'image_title'     => true,
                     'image_advtab'    => true,
+                    // Não grava width/height fixos: imagem se ajusta à largura da tela
+                    'image_dimensions' => false,
                     'automatic_uploads' => true,
                     'file_picker_types' => 'image',
                     'images_file_types' => 'jpg,jpeg,png,gif,webp',

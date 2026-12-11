@@ -67,7 +67,7 @@ main > .site-shell.content-shell { padding: 2.25rem 0 4rem; }
 .comunicado-diretoria img,
 .comunicado-diretoria iframe,
 .comunicado-diretoria table { max-width: 100% !important; }
-.comunicado-diretoria img { height: auto !important; }
+.comunicado-diretoria img { height: auto !important; object-fit: contain; }
 .comunicado-actions { flex: 0 0 auto; padding: 1rem 1.5rem; text-align: center; background: #fff; border-top: 1px solid var(--sinpaptep-border); }
 .comunicado-confirm-button { width: min(100%, 440px); min-height: 48px; padding: .75rem 1rem; line-height: 1.25; white-space: normal; }
 

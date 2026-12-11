@@ -58,6 +58,19 @@ class AvisoModal extends ActiveRecord
     }
 
     /**
+     * Remove height fixo das <img> (atributo e estilo inline), para a imagem
+     * priorizar a largura e não esticar na vertical no celular.
+     */
+    public static function removerAlturaFixaDasImagens(string $html): string
+    {
+        return preg_replace_callback('/<img\b[^>]*>/i', function ($m) {
+            $tag = preg_replace('/\sheight\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $m[0]);
+            $tag = preg_replace('/(style\s*=\s*["\'][^"\']*?)\bheight\s*:[^;"\']*;?/i', '$1', $tag);
+            return $tag;
+        }, $html);
+    }
+
+    /**
      * Ao ativar este aviso, desativa todos os outros (apenas um ativo por vez).
      * Também decodifica o HTML que o TinyMCE pode escapar antes de salvar.
      */
@@ -67,6 +80,7 @@ class AvisoModal extends ActiveRecord
             // Decodifica HTML escapado pelo TinyMCE (ex: &lt;p&gt; → <p>)
             if (!empty($this->Conteudo)) {
                 $this->Conteudo = html_entity_decode($this->Conteudo, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $this->Conteudo = static::removerAlturaFixaDasImagens($this->Conteudo);
             }
 
             if ($this->Ativo) {

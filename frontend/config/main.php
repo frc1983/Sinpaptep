@@ -62,6 +62,8 @@ return [
         'assetManager' => [
             'basePath' => '@app/web/assets',
             'baseUrl' => '@web/assets',
+            // ?v=timestamp nos CSS/JS: celular não fica com CSS velho em cache
+            'appendTimestamp' => true,
         ],
     ],
     'params' => $params,
