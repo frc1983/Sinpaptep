@@ -2,6 +2,8 @@
 
 use yii\helpers\Html;
 use dosamigos\tinymce\TinyMce;
+use yii\helpers\Url;
+use yii\web\JsExpression;
 
 /** @var yii\web\View $this */
 /** @var common\models\AvisoModal $model */
@@ -44,8 +46,38 @@ use dosamigos\tinymce\TinyMce;
                 ],
                 'clientOptions' => [
                     'height'   => 500,
-                    'plugins'  => 'advlist autolink lists link charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime table paste help wordcount',
-                    'toolbar'  => 'undo redo | formatselect | bold italic underline | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link | fullscreen code | removeformat | help',
+                    'plugins'  => 'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime table help wordcount',
+                    'toolbar'  => 'undo redo | formatselect | bold italic underline | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | fullscreen code | removeformat | help',
+                    // Upload de imagem: envia pro backend e insere a URL retornada
+                    'image_title'     => true,
+                    'image_advtab'    => true,
+                    'automatic_uploads' => true,
+                    'file_picker_types' => 'image',
+                    'images_file_types' => 'jpg,jpeg,png,gif,webp',
+                    'relative_urls'   => false,
+                    'convert_urls'    => false,
+                    'images_upload_handler' => new JsExpression(sprintf(
+                        <<<'JS'
+(blobInfo, progress) => new Promise((resolve, reject) => {
+    const fd = new FormData();
+    fd.append('file', blobInfo.blob(), blobInfo.filename());
+    fetch(%s, {
+        method: 'POST',
+        body: fd,
+        credentials: 'same-origin',
+        headers: { 'X-CSRF-Token': %s }
+    })
+    .then(r => r.json().then(j => ({ ok: r.ok, j })))
+    .then(({ ok, j }) => {
+        if (!ok || !j.location) { reject({ message: j.error || 'Falha no upload.', remove: true }); return; }
+        resolve(j.location);
+    })
+    .catch(() => reject({ message: 'Falha no upload.', remove: true }));
+})
+JS,
+                        json_encode(Url::to(['upload-imagem'])),
+                        json_encode(Yii::$app->request->csrfToken)
+                    )),
                     'menubar'  => true,
                     'statusbar' => true,
                     'resize'   => true,
@@ -60,6 +92,7 @@ use dosamigos\tinymce\TinyMce;
             <div class="form-text">
                 <i class="fas fa-info-circle me-1"></i>
                 Clique no botão <strong>&lt;/&gt;</strong> na barra de ferramentas para editar o HTML diretamente.
+                Para imagem, use o botão <strong>Imagem</strong> (aba Upload) ou arraste/cole a imagem no editor (JPG, PNG, GIF ou WEBP, até 5 MB).
             </div>
         <?php else: ?>
             <textarea class="form-control"
